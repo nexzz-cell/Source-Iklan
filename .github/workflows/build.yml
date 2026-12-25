@@ -1,0 +1,25 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Ekstrak zip
+        run: unzip -oq AppIklan-debug-error.zip
+      - name: Build APK
+        working-directory: AppIklan
+        run: |
+          sed -i 's/ *package="com.xzrex.c"//' app/src/main/AndroidManifest.xml
+          gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AppIklan-apk
+          path: AppIklan/app/build/outputs/apk/debug/*.apk
